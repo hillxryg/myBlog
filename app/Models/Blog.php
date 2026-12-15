@@ -20,12 +20,12 @@ class Blog extends Model
 
     // a blog belongs to 1 user
     public function user(){
-        return $this->belongsTo(User::class, 'user_id')->withTrashed();
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     // a blog has 1 category
     public function category(){
-        return $this->belongsTo(Category::class, 'category_id');
+        return $this->belongsTo(Category::class);
     }
 
     // a blog can have many tags
