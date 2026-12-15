@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\Category;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -14,17 +15,17 @@ class BlogController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Blog::with(['user', 'category']);
-
+        $query = Blog::with(['user', 'category', 'tags']);
+        
         // Search blogs by title.
         if ($request->filled('q')) {
             $search = '%' . $request->input('q') . '%';
             $query->where('title', 'LIKE', $search);
         }
 
-        // Filter blogs by author.
-        if ($request->filled('author_id')) {
-            $query->where('author_id', $request->input('author_id'));
+        // Filter blogs by user.
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->input('user_id'));
         }
 
         // Filter blogs by category.
@@ -40,25 +41,29 @@ class BlogController extends Controller
         }
 
         // Display 9 blogs per page, newest first.
-        $blog = $query->orderByDesc('date_created')
+        $blog = $query->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(9)
             ->withQueryString();
 
-        // Retrieve authors and categories.
+        // Retrieve users and categories.
         $users = User::withTrashed()->orderBy('name')->get();
         $categories = Category::orderBy('name')->get();
+        $tags = Tag::orderBy('name')->get();
 
-        return view('blogs.index', compact('blog', 'users', 'categories'));
+        return view('blogs.index', compact('blog', 'users', 'categories', 'tags'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request)
+    public function create()
     {
         $users = User::all();
-        return view('blogs.create', compact('users'));
+        $categories = Category::all();
+        $tags = Tag::all();
+
+        return view('blogs.create', compact('users', 'categories', 'tags'));
     }
 
 
@@ -67,14 +72,19 @@ class BlogController extends Controller
      */
     public function store(Request $request)
     {
-        $blog = new Blog();
-        $blog->title = $request->input('title');
-        $blog->description = $request->input('description');
-        $blog->author_id = $request->input('users');
-        $blog->body = $request->input('body');
-        $blog->save();
+        $blog = Blog::create([
+            'user_id' => $request->input('user_id'),
+            'category_id' => $request->input('category_id'),
+            'title' => $request->input('title'),
+            'description' => $request->input('description')
+        ]);
 
-        return redirect()->route('blogs.index');
+        // attach the blog_tag if checked
+        if ($request->filled('tags')) {
+            $blog->tags()->attach($request->input('tags'));
+        }
+
+        return redirect()->route('blogs.index')->with('success', 'Blog has been saved!');
     }
 
     /**
@@ -82,7 +92,7 @@ class BlogController extends Controller
      */
     public function show(string $id)
     {
-        $blog = Blog::find($id);
+        $blog = Blog::with(['user', 'category', 'tags'])->findOrFail($id);
         return view('blogs.view', compact('blog'));
     }
 
@@ -91,7 +101,12 @@ class BlogController extends Controller
      */
     public function edit(string $id)
     {
-        return view('blogs.edit');
+        $blog = Blog::with(['user', 'category', 'tags'])->findOrFail($id);
+
+        $users = User::all();
+        $categories = Category::all();
+        $tags = Tag::all();
+        return view('blogs.edit', compact('blog', 'users', 'categories', 'tags'));
     }
 
     /**
@@ -99,7 +114,17 @@ class BlogController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        return redirect()->route('blogs.view');
+        $blog = Blog::findOrfail($id);
+        $blog->update([
+            'user_id' => $request->input('user_id'),
+            'category_id' => $request->input('category_id'),
+            'title' => $request->input('title'),
+            'description' => $request->input('description')
+        ]);
+
+        $blog->tags()->sync($request->input('tags', []));
+
+        return redirect()->route('blogs.show', $blog)->with('success', 'Blog updates has been saved!');
     }
 
     /**
