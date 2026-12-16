@@ -29,4 +29,19 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // a user has many blogs
+    public function blogs(){
+        return $this->hasMany(Blog::class);
+    }
+
+    // a user has many comments
+    public function comments(){
+        return $this->hasMany(Comment::class);
+    }
+
+    // a user has 1 status
+    public function status(){
+        return $this->belongsTo(Status::class);
+    }
 }
