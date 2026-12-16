@@ -12,88 +12,82 @@ class UserController extends Controller
      * Display the list of users.
      */
     public function index(Request $request)
-    {
-        $query = User::with('status')->withCount('blog');
+        {
+            $query = User::with('status')->withCount('blogs');
 
-        // Search by name or email.
-        if ($request->filled('q')) {
-            $search = '%' . $request->input('q') . '%';
-
+            if ($request->search) {
+            $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'LIKE', $search)
-                    ->orWhere('email', 'LIKE', $search);
-            });
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%');
+                });
+            }
+            if ($request->status_id) {
+            $query->where('status_id', $request->status_id);
+            }
+            $users = $query->get();
+            $statuses = Status::all();
+            return view('users.index', compact('users', 'statuses'));
         }
-
-        // Filter by status.
-        if ($request->filled('status_id')) {
-            $query->where('status_id', $request->input('status_id'));
-        }
-
-        $users = $query->orderBy('name')->paginate(10)->withQueryString();
-        $statuses = Status::all();
-
-        return view('users.index', compact('users', 'statuses'));
-    }
 
     /**
      * Show the form for creating a new user.
      */
     public function create()
-    {
-        $user = User::all();
-        $statuses = Status::all();
+        {
+            $statuses = Status::all();
 
-        return view('users.create', compact('user', 'statuses'));
-    }
+            return view('users.create', compact('statuses'));
+        }
 
     /**
      * Store a newly created user in storage.
      */
     public function store(Request $request)
-    {
-        $user = new User();
-        $user->name = $request->input('name');
-        $user->email = $request->input('email');
-        $user->status_id = $request->input('status_id');
-        $user->save();
-
-        return redirect()->route('users.index')->with('success', 'User saved.');
-    }
+        {
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:users,email',
+                'status_id' => 'nullable|exists:statuses,id',
+            ]);
+            User::create($validated);
+            return redirect()->route('users.index')->with('success', 'User saved');
+        }
 
     /**
      * Show the form for editing the specified user.
      */
     public function edit(string $id)
-    {
-        $user = User::findOrFail($id);
-        $statuses = Status::all();
+        {
+            $user = User::findOrFail($id);
+            $statuses = Status::all();
 
-        return view('users.create', compact('user', 'statuses'));
-    }
+            return view('users.edit', compact('user', 'statuses'));
+        }
 
     /**
      * Update the specified user in storage.
      */
     public function update(Request $request, string $id)
-    {
-        $user = User::findOrFail($id);
-        $user->name = $request->input('name');
-        $user->email = $request->input('email');
-        $user->status_id = $request->input('status_id');
-        $user->save();
-
-        return redirect()->route('users.index')->with('success', 'User updated.');
-    }
+        {
+            $user = User::findOrFail($id);
+            $validated = $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:users,email,' . $user->id,
+                'status_id' => 'required|exists:statuses,id',
+            ]);
+            $user->update($validated);
+            return redirect()->route('users.index')->with('success', 'User updated');
+        }
 
     /**
      * Remove the specified user from storage.
      */
     public function destroy(string $id)
-    {
-        $user = User::findOrFail($id);
-        $user->delete();
+        {
+            $user = User::findOrFail($id);
+            $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'User moved to trash.');
-    }
+            return redirect()->route('users.index')->with('success', 'User moved to trash');
+        }
 }
