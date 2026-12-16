@@ -13,10 +13,10 @@
                     <a class="nav-link {{  request()->routeIs('blogs.index') ? 'active' : '' }}" href="{{ route('blogs.index') }}">Blogs</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('blogs.create') ? 'active' : '' }}" href="{{ route('blogs.display') }}">New Blog</a>
+                    <a class="nav-link {{ request()->routeIs('blogs.create') ? 'active' : '' }}" href="{{ route('blogs.create') }}">New Blog</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('trash.index') ? 'active' : '' }}" href="{{ route('blogs.display') }}">Trash</a>
+                    <a class="nav-link {{ request()->routeIs('trash.index') ? 'active' : '' }}" href="{{ route('trash.index') }}">Trash</a>
                 </li>
             </ul>
         </div>
