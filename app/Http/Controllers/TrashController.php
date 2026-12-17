@@ -19,7 +19,12 @@ class TrashController extends Controller
             ->orderByDesc('deleted_at')
             ->get();
 
-        return view('trash.index', compact('trashedusers', 'trashedBlogs'));
+        $trashedBlogs = Blog::onlyTrashed()
+            ->with('user')
+            ->orderByDesc('deleted_at')
+            ->get();
+
+        return view('trash.index', compact('trashedUsers', 'trashedBlogs'));
     }
 
     /**

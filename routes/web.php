@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 
@@ -12,6 +13,10 @@ Route::get('/', function () {
 });
 
 Auth::routes();
+
+// for comment controller
+Route::post('/blogs/{blog}/comments', [CommentController::class, 'store'])->name('comments.store');
+Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 
 Route::resource('users', UserController::class);
 

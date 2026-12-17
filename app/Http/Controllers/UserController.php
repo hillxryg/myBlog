@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\Status;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -43,16 +45,14 @@ class UserController extends Controller
     /**
      * Store a newly created user in storage.
      */
-    public function store(Request $request)
-        {
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'email' => 'required|email|unique:users,email',
-                'status_id' => 'nullable|exists:statuses,id',
-            ]);
-            User::create($validated);
-            return redirect()->route('users.index')->with('success', 'User saved');
-        }
+    public function store(StoreUserRequest $request)
+    {
+        User::create($request->validated());
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'User saved.');
+    }
 
     /**
      * Show the form for editing the specified user.
@@ -68,17 +68,14 @@ class UserController extends Controller
     /**
      * Update the specified user in storage.
      */
-    public function update(Request $request, string $id)
-        {
-            $user = User::findOrFail($id);
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'email' => 'required|email|unique:users,email,' . $user->id,
-                'status_id' => 'required|exists:statuses,id',
-            ]);
-            $user->update($validated);
-            return redirect()->route('users.index')->with('success', 'User updated');
-        }
+    public function update(UpdateUserRequest $request, User $user)
+    {
+        $user->update($request->validated());
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'User updated.');
+    }
 
     /**
      * Remove the specified user from storage.
