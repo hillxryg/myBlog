@@ -48,7 +48,7 @@ class TrashController extends Controller
     {
         if ($request->input('type') === 'user') {
             Comment::where('user_id', '=', $id)->delete();
-            $userBlogs = Blog::withTrashed()->where('author_id', '=', $id)->get();
+            $userBlogs = Blog::withTrashed()->where('user_id', '=', $id)->get();
             foreach ($userBlogs as $blog) {
                 Comment::where('blog_id', '=', $blog->id)->delete();
                 $blog->forceDelete();
