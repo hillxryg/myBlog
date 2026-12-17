@@ -15,7 +15,8 @@ class Blog extends Model
         'user_id',
         'category_id',
         'title',
-        'description'
+        'description',
+        'body',
     ];
 
     // a blog belongs to 1 user
@@ -30,7 +31,11 @@ class Blog extends Model
 
     // a blog can have many tags
     public function tags(){
-        return $this->belongsToMany(Tag::class);
+        return $this->belongsToMany(Tag::class, 'blog_tag');
     }
 
+    // a blog can have many comments
+    public function comments(){
+        return $this->hasMany(Comment::class);
+    }
 }
