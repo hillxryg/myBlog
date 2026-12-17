@@ -4,7 +4,7 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">Users</h1>
-        <a href="{{ route('users.create') }}" class="btn btn-primary">Add user</a>
+        <a href="{{ route('users.create') }}" class="btn btn-dark"><i class="bi bi-plus-lg"></i> New User</a>
     </div>
 
     @if (session('success'))
@@ -38,7 +38,7 @@
         </div>
 
         <div class="col-auto">
-            <button type="submit" class="btn btn-dark">Filter</button>
+            <button type="submit" class="btn btn-outline-secondary">Filter</button>
         </div>
 
         <div class="col-auto">

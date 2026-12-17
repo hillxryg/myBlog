@@ -24,9 +24,13 @@ class UserController extends Controller
                   ->orWhere('email', 'like', '%' . $search . '%');
                 });
             }
-            if ($request->status_id) {
-            $query->where('status_id', $request->status_id);
+
+            if ($request->status_id === 'none') {
+                $query->whereNull('status_id');
+            } elseif ($request->status_id) {
+                $query->where('status_id', $request->status_id);
             }
+            
             $users = $query->get();
             $statuses = Status::all();
             return view('users.index', compact('users', 'statuses'));
