@@ -96,8 +96,15 @@
         @endforelse
     </div>
 
-    <div class="d-flex justify-content-center">
-        {{ $blogs->withQueryString()->links() }}
+    <div class="d-flex justify-content-start align-items-center gap-3 mt-3">
+    <ul class="pagination mb-0">
+            @foreach ($blogs->withQueryString()->getUrlRange(1, $blogs->lastPage()) as $page => $url)
+                <li class="page-item {{ $page == $blogs->currentPage() ? 'active' : '' }}">
+                    <a class="page-link" href="{{ $url }}">{{ $page }}</a>
+                </li>
+            @endforeach
+        </ul>
+        <small class="text-muted">Showing {{ $blogs->firstItem() }}–{{ $blogs->lastItem() }} of {{ $blogs->total() }}</small>
     </div>
 
 </div>
